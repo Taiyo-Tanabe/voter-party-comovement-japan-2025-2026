@@ -1,6 +1,6 @@
-"""D 段階 ①: Claude のラベル(15_stance_all.py の出力)を党ごとに集計して、党の位置と話題の量を出す。
+"""公約 ⑦: Claude のラベル(06_stance_all.py の出力)を党ごとに集計して、党の位置と話題の量を出す。
 
-決まり(data/external/codebook.md の「5. 集計の決まり」と、プロジェクトの「D 段階の設計」):
+決まり(data/external/codebook.md の「5. 集計の決まり」と、プロジェクトの「D 段階の設計」。行の印と絞り方は src/manifesto/labels.py):
     - 主な集計と確かめの集計の2つを出す
         主な集計:   同じ党・同じ選挙の中で同じ文の行は最初の1行だけ / 目次のページは外す /
                     立場は 約束 + 説明 / 話題の量は 約束 だけ
@@ -12,7 +12,7 @@
     - 中道改革連合 2026 は、立憲 2025・公明 2025 のそれぞれと比べる(と、2党の平均を半分ずつ足した値とも)
     - 話題の量 = 約束の行の割合。前後の差は見せるだけで、「動いた」の判断はしない
 
-使い方: python scripts/16_party_position.py
+使い方: python scripts/manifesto/07_party_position.py
 
 出力(reports/):
     party_position.csv        党 × 選挙 × 争点の平均・n・幅
@@ -21,45 +21,18 @@
     topic_share.csv           党 × 選挙 × 話題の、約束の行の割合
     topic_share_change.csv    両方の選挙にある党の、話題の割合の差と幅
 """
-import importlib.util
 import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-LABELS = ROOT / "data" / "processed" / "policies_stance.parquet"
-TOC = ROOT / "data" / "external" / "segment_toc_pages.csv"
+ROOT = Path(__file__).resolve().parents[2]      # scripts/manifesto/ の2つ上 = プロジェクトのルート
+sys.path.insert(0, str(ROOT))
+from src.analysis.stats import ALPHA, MIN_N, N_BOOT, SEED, bh, boot_p, ci  # noqa: E402
+from src.manifesto.labels import AFTER, BEFORE, ISSUES, TOPICS, filter_rows, load_labels  # noqa: E402
+
 REPORTS = ROOT / "reports"
-
-# 14_stance.py の争点と話題の一覧、14_stance_sample.py の「同じ文か」の比べ方をそのまま使う
-def _load(name, file):
-    spec = importlib.util.spec_from_file_location(name, Path(__file__).resolve().parent / file)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
-s14 = _load("stance14", "14_stance.py")
-sample14 = _load("sample14", "14_stance_sample.py")
-ISSUES, TOPICS = s14.ISSUES, s14.TOPICS
-
-BEFORE, AFTER = "2025_upper", "2026_lower"
-MIN_N = 5            # 判断に使う最小の行数(目安。README で 3・10 にした場合も見る)
-N_BOOT = 10_000      # ブートストラップの回数
-ALPHA = 0.05
-SEED = 0
-
-
-def filter_rows(df, variant):
-    """集計の決まりに従って行を絞る。返り値: (立場に使う行, 話題の量に使う行)"""
-    if variant == "主な集計":
-        d = df[~df.in_toc & ~df.dup]
-        return d[d.llm_kind.isin(["約束", "説明"])], d[d.llm_kind == "約束"]
-    if variant == "確かめの集計":
-        return df[df.llm_kind == "約束"], df[df.llm_kind.isin(["約束", "説明"])]
-    raise ValueError(f"知らない集計: {variant}")
 
 
 def boot_means(g, rng):
@@ -68,27 +41,6 @@ def boot_means(g, rng):
     sums, counts = per_page["sum"].to_numpy(), per_page["count"].to_numpy()
     idx = rng.integers(0, len(sums), size=(N_BOOT, len(sums)))       # 各回、ページの数だけページを引く(戻して引く)
     return sums[idx].sum(axis=1) / counts[idx].sum(axis=1)
-
-
-def ci(x):
-    lo, hi = np.percentile(x, [2.5, 97.5])
-    return round(lo, 3), round(hi, 3)
-
-
-def boot_p(diffs):
-    """差の両側 p 値(ブートストラップの差が 0 の向こう側に出た割合 × 2)"""
-    return min(1.0, 2 * min((diffs <= 0).mean(), (diffs >= 0).mean()))
-
-
-def bh(p):
-    """Benjamini–Hochberg 法で補正した p 値"""
-    p = np.asarray(p, dtype=float)
-    order = np.argsort(p)
-    ranked = p[order] * len(p) / (np.arange(len(p)) + 1)
-    adj = np.minimum.accumulate(ranked[::-1])[::-1]                   # 大きい順に、それより後ろの最小値をとる
-    out = np.empty_like(adj)
-    out[order] = np.minimum(adj, 1.0)
-    return out
 
 
 def positions(st, variant, rng):
@@ -191,19 +143,9 @@ def topic_share(tp, variant, rng):
 
 
 def main():
-    df = pd.read_parquet(LABELS)
-    toc = pd.read_csv(TOC)
-    toc_keys = set(zip(toc["election"], toc["doc"], toc["page"].astype(int)))
-    df["in_toc"] = [(e, d, p) in toc_keys for e, d, p in zip(df.election, df.doc, df.page)]
-    df["dup"] = df.assign(key=df.text.map(sample14.key_text)).duplicated(["election", "party", "key"], keep="first")
-    df["page_key"] = df.doc + "_" + df.page.astype(str)
-
-    # 争点の行で、立場が読めない答え(決まりに合わない答え)は、平均に入れられないので外す
-    is_issue = df.llm_topic.isin(ISSUES)
-    bad = is_issue & ~df.llm_stance.isin(["1", "-1", "0"])
+    df, n_bad = load_labels()
     print(f"全 {len(df)} 行 / 目次のページ {int(df.in_toc.sum())} / 同じ文の2回目以降 {int(df.dup.sum())} / "
-          f"争点なのに立場が無い行 {int(bad.sum())}(外す)")
-    df["stance_num"] = pd.to_numeric(df.llm_stance.where(is_issue & ~bad), errors="coerce")
+          f"争点なのに立場が無い行 {n_bad}(外す)")
 
     rng = np.random.default_rng(SEED)
     out = {k: [] for k in ["position", "movement", "chudo", "share", "share_change"]}

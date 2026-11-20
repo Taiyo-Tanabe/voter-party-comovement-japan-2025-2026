@@ -1,8 +1,8 @@
 """manifesto_sources.csv の url から公約をダウンロードして file の場所に保存する。
 
 使い方(プロジェクトのフォルダで):
-    python scripts/10_download_manifestos.py          # まだ無いファイルだけ取る
-    python scripts/10_download_manifestos.py --force  # 全部取り直す
+    python scripts/manifesto/01_download.py          # まだ無いファイルだけ取る
+    python scripts/manifesto/01_download.py --force  # 全部取り直す
 """
 import argparse
 import time
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]      # scripts/manifesto/ の2つ上 = プロジェクトのルート
 SOURCES = ROOT / "data" / "external" / "manifesto_sources.csv"
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) research-download"
 

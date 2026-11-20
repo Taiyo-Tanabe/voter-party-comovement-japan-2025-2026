@@ -1,7 +1,7 @@
 """生の会議録JSONから、分析用の発言データ(parquet)を作る
 
 使い方(プロジェクトのルートで):
-    python scripts/02_preprocess.py
+    python scripts/kokkai/02_preprocess.py
 """
 import argparse
 import json
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]      # scripts/kokkai/ の2つ上 = プロジェクトのルート
 sys.path.insert(0, str(ROOT))
 from src.preprocess.filters import filter_speeches, prepare_text
 

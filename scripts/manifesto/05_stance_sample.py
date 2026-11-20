@@ -13,16 +13,18 @@
     data/external/stance_gold/stance_gold_sheet.csv   ラベルを書き込む表(党・選挙は見せない。Excel で開ける UTF-8 BOM 付き)
     data/external/stance_gold/stance_gold_key.csv     id と、党・選挙・ページ・行の対応(書き込み中は開かない)
 
-使い方: python scripts/14_stance_sample.py
+使い方: python scripts/manifesto/05_stance_sample.py
 """
-import re
-import unicodedata
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]      # scripts/manifesto/ の2つ上 = プロジェクトのルート
+sys.path.insert(0, str(ROOT))
+from src.manifesto.labels import key_text  # noqa: E402  同じ文かの比べ方(07・08 と共通)
+
 POLICIES = ROOT / "data" / "interim" / "manifestos" / "policies.parquet"
 TOC = ROOT / "data" / "external" / "segment_toc_pages.csv"
 OUT = ROOT / "data" / "external" / "stance_gold"
@@ -38,14 +40,6 @@ ISSUE_WORDS = ("防衛|安全保障|自衛隊|抑止|日米同盟|反撃能力|�
                "|外国人|移民|難民|入管|育成就労|特定技能|永住|帰化"
                "|夫婦別姓|同性婚|旧姓|旧氏|LGBT|性的少数|ジェンダー"
                "|原発|原子力|再稼働")
-
-
-def key_text(t):
-    """同じ文かを比べる形: NFKC → 行頭の印・番号を消す → 空白を消す(13_segment_eval.py の norm と同じ考え方)"""
-    t = unicodedata.normalize("NFKC", str(t))
-    t = re.sub(r"^[\s●○◯〇・･─━ー–—\-■□◆◇▶►※*❶-❿①-⑳]+", "", t)
-    t = re.sub(r"^(\(\d{1,2}\)|\d{1,2}(?!\d)\.?)\s*", "", t)
-    return re.sub(r"\s", "", t)
 
 
 def allocate(sizes, n):

@@ -1,19 +1,19 @@
 """OCR の本番: 画像だけの重点公約のページを Claude Sonnet 5 で読み、ページの本文を埋める。
 
-12_ocr_eval.py の比較で一番間違いが少なかった Claude Sonnet 5 を使う。
+03_ocr_eval.py の比較で一番間違いが少なかった Claude Sonnet 5 を使う。
 比較では画像を「300dpi のまま縮小せずに」渡して CER 0.001 だった。本番も同じ条件にするため、
 長い辺が 2576px(Sonnet が縮小せずに受け取れる上限)を超えるページは、文字のない白い帯で
 タイルに切ってから渡す。維新2026 のスライドだけは、比較でページ全体を縮小して渡しても
 間違いゼロだったので、切らずにそのまま渡す。
 
 使い方(プロジェクトのフォルダで):
-    python scripts/12_ocr.py --preview                          # 切り方を画像で確認するだけ(API は使わない・無料)
-    python scripts/12_ocr.py --preview --doc 2025_upper/reiwa --pages 13 40
-    python scripts/12_ocr.py --doc 2025_upper/reiwa --pages 13 40   # 一部のページだけ読む
-    python scripts/12_ocr.py                                    # 全部読む(読んだタイルは再利用されるので、途中で止めても続きから)
+    python scripts/manifesto/03_ocr.py --preview                          # 切り方を画像で確認するだけ(API は使わない・無料)
+    python scripts/manifesto/03_ocr.py --preview --doc 2025_upper/reiwa --pages 13 40
+    python scripts/manifesto/03_ocr.py --doc 2025_upper/reiwa --pages 13 40   # 一部のページだけ読む
+    python scripts/manifesto/03_ocr.py                                    # 全部読む(読んだタイルは再利用されるので、途中で止めても続きから)
 
 入力:
-    data/interim/manifestos/pages.parquet   11_extract_text.py の出力(needs_ocr のページが対象)
+    data/interim/manifestos/pages.parquet   02_extract_text.py の出力(needs_ocr のページが対象)
     data/raw/manifestos/<election>/<doc>.pdf
 出力:
     data/interim/manifestos/ocr/tiles/<election>/<doc>/p<page>_t<n>.png    タイル画像
@@ -35,9 +35,9 @@ import pandas as pd
 import pymupdf
 from PIL import Image, ImageDraw
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]      # scripts/manifesto/ の2つ上 = プロジェクトのルート
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-ev = importlib.import_module("12_ocr_eval")     # 比較と同じ PROMPT・モデル設定・呼び出し方を使う
+ev = importlib.import_module("03_ocr_eval")     # 比較と同じ PROMPT・モデル設定・呼び出し方を使う
 
 PAGES = ROOT / "data" / "interim" / "manifestos" / "pages.parquet"
 PDF_DIR = ROOT / "data" / "raw" / "manifestos"
@@ -58,7 +58,7 @@ OCR_DOCS = {
     ("2026_lower", "ishin"): "whole",    # スライド。比較でページ全体を縮小して渡し、間違いゼロを確認済み
     ("2026_lower", "reiwa"): "tile",
     ("2026_lower", "sdp"): "tile",
-    # 国民2026 は特設サイトに政策の文字がないので、政策パンフレットの p2〜p8 を重点公約にする(11_extract_text.py)。
+    # 国民2026 は特設サイトに政策の文字がないので、政策パンフレットの p2〜p8 を重点公約にする(02_extract_text.py)。
     # 右から左に読む冊子の見開き。右のページ → 左のページの順に、それぞれ切らずに縮めて渡す(spread_rtl)。
     # 見開きを丸ごと渡すと 0.52倍まで縮み、読み間違い(p8「一つの規制」→「二つ」)と考えすぎの打ち切り(p6 が空)が起きた
     ("2026_lower", "dpfp_full"): "spread_rtl",
@@ -187,7 +187,7 @@ def save_preview(img, tiles, out):
 
 
 # ---------- 本文をそろえる ----------
-PAGE_NUM = re.compile(r"^[\d\-–—/ ]{1,7}$")   # 11_extract_text.py と同じ(NFKC の後なので半角だけでよい)
+PAGE_NUM = re.compile(r"^[\d\-–—/ ]{1,7}$")   # 02_extract_text.py と同じ(NFKC の後なので半角だけでよい)
 # 文字のないタイルを渡すと、Claude は書き起こしの代わりに「文字がない」という説明を返すことがある
 NO_TEXT = ("申し訳", "文字が含まれて", "判読できる文字", "書き起こせる内容", "書き起こす文字")
 
@@ -198,7 +198,7 @@ def is_no_text(text):
 
 
 def clean(text):
-    """11_extract_text.py と同じ掃除: NFKC → 前後の空白を除く → 空行とページ番号だけの行を除く"""
+    """02_extract_text.py と同じ掃除: NFKC → 前後の空白を除く → 空行とページ番号だけの行を除く"""
     lines = [unicodedata.normalize("NFKC", l).strip() for l in text.splitlines()]
     return "\n".join(l for l in lines if l and not PAGE_NUM.match(l))
 

@@ -8,9 +8,9 @@
       --split test --final を付けて1回だけ使う
 
 使い方(プロジェクトのフォルダで):
-    python scripts/14_stance.py                  # 料金の見積もりを出すだけ(Claude は呼ばない)
-    python scripts/14_stance.py --run            # 調整用100行を判定して、一致度(κ)を出す
-    python scripts/14_stance.py --run --tag v2   # プロンプトを直したら tag を変える(答えが混ざらないように)
+    python scripts/manifesto/05_stance.py                  # 料金の見積もりを出すだけ(Claude は呼ばない)
+    python scripts/manifesto/05_stance.py --run            # 調整用100行を判定して、一致度(κ)を出す
+    python scripts/manifesto/05_stance.py --run --tag v2   # プロンプトを直したら tag を変える(答えが混ざらないように)
 
 出力(tag ごと):
     data/interim/manifestos/stance/gold_<tag>/batch_XXX.txt   Claude の答え(保存済みの組は呼ばない。途中で止めても続きから)
@@ -27,10 +27,10 @@ from pathlib import Path
 import pandas as pd
 from sklearn.metrics import cohen_kappa_score
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from llm_common import PRICES, call_claude, make_client  # noqa: E402
-
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]      # scripts/manifesto/ の2つ上 = プロジェクトのルート
+sys.path.insert(0, str(ROOT))
+from src.llm.client import PRICES, call_claude, make_client  # noqa: E402
+from src.manifesto.labels import ISSUES, KINDS, TOPICS  # noqa: E402
 CODEBOOK = ROOT / "data" / "external" / "codebook.md"
 SHEET = ROOT / "data" / "external" / "stance_gold" / "stance_gold_sheet.csv"
 STANCE_DIR = ROOT / "data" / "interim" / "manifestos" / "stance"
@@ -38,13 +38,10 @@ REPORTS = ROOT / "reports"
 KAPPA_LOG = REPORTS / "stance_kappa.csv"
 
 MODEL = "claude-sonnet-5"
-EFFORT = "medium"           # 13_segment と同じ(本人が決定)
+EFFORT = "medium"           # 04_segment と同じ(本人が決定)
 BATCH = 20                  # 1回に渡す行数
 
-ISSUES = ["安全保障", "憲法", "消費税", "財政", "社会保障", "外国人", "ジェンダー", "エネルギー"]   # A: 立場を付ける
-TOPICS = ["子育て・教育", "労働・賃金", "経済・産業", "農林水産", "地方・行政", "政治改革", "外交", "環境",
-          "防災", "デジタル", "医療・福祉の現場", "住まい", "治安・司法", "人権・暮らし", "その他"]       # B: 話題だけ
-KINDS = ["約束", "説明", "政策でない"]
+# 争点・話題・種類の一覧(ISSUES・TOPICS・KINDS)は src/manifesto/labels.py
 
 SYSTEM_HEAD = """あなたは日本の政党の選挙公約を分類する作業者です。
 次の「コードブック」の決まりだけに従って、渡された行それぞれにラベルを付けてください。

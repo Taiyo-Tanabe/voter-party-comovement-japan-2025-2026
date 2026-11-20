@@ -1,9 +1,9 @@
 """OCR の方法を比べる: 同じ切り出し画像を Tesseract と Claude(API)で読ませ、手で作った正解との文字の間違い率(CER)を出す。
 
 使い方(プロジェクトのフォルダで):
-    python scripts/12_ocr_eval.py                     # まだ結果のない方法・画像だけ実行して採点
-    python scripts/12_ocr_eval.py --methods tesseract # Tesseract だけ
-    python scripts/12_ocr_eval.py --force             # 全部やり直す(API の料金がもう一度かかる)
+    python scripts/manifesto/03_ocr_eval.py                     # まだ結果のない方法・画像だけ実行して採点
+    python scripts/manifesto/03_ocr_eval.py --methods tesseract # Tesseract だけ
+    python scripts/manifesto/03_ocr_eval.py --force             # 全部やり直す(API の料金がもう一度かかる)
 
 入力:
     data/external/ocr_eval_pages.csv   どの文書の何ページのどこを切り出すか(px 座標は dpi で描いたときの値)
@@ -32,7 +32,7 @@ import pandas as pd
 import pymupdf
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]      # scripts/manifesto/ の2つ上 = プロジェクトのルート
 PAGES = ROOT / "data" / "external" / "ocr_eval_pages.csv"
 GT_DIR = ROOT / "data" / "external" / "ocr_gt"
 PDF_DIR = ROOT / "data" / "raw" / "manifestos"

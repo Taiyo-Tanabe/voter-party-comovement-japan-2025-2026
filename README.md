@@ -66,7 +66,7 @@ LLM は文の意味を読めますが、間違いや書き足しをすること�
 | **Claude Sonnet 5** | **0.0007** |
 
 Sonnet 5 を選び、公約の 162 ページを OCR しました(費用 約 $3.7)。
-コード: `scripts/12_ocr_eval.py`(比較)・`scripts/12_ocr.py`(本番)。正解: `data/external/ocr_gt/`
+コード: `scripts/manifesto/03_ocr_eval.py`(比較)・`scripts/manifesto/03_ocr.py`(本番)。正解: `data/external/ocr_gt/`
 
 ### 政策ごとに区切る方法の比較(B)
 
@@ -84,7 +84,7 @@ Sonnet 5 を選び、公約の 162 ページを OCR しました(費用 約 $3.7
 - 見出しの一致は medium の方が high より高く出ましたが、どの設定も1回ずつしか試していないため、この差が偶然の範囲かどうかは分かりません。言えるのは「medium でも質は落ちなかった」までです。
 - 「本文に無い行」は、元の本文にそのまま現れない行です(言い換え・書き足しの検出)。Claude の該当行は、どの設定でもほとんどが立憲 p4 の図(コラム)の中の文字を並べ替えてつないだもので、本文に無いかっこや「:」を書き足していました。この図の中身は、正解では判断が難しいものとして採点から外しています。
 - 6ページのうち、Claude が正解づくりに関わっていない2ページ(維新 p7・れいわ p45)だけで見ても、medium は 46 政策すべて一致(F1 1.00)、見出しは 46 中 41 一致でした。
-- コード: `scripts/13_segment_eval.py`・`scripts/llm_common.py`。結果: `reports/segment_eval.csv`。正解: `data/external/segment_gold/`(作り方は `_書き方.md`)
+- コード: `scripts/manifesto/04_segment_eval.py`・`src/llm/client.py`。結果: `reports/segment_eval.csv`。正解: `data/external/segment_gold/`(作り方は `_書き方.md`)
 
 **採点に使っていないページでの確かめ**
 
@@ -109,7 +109,7 @@ Sonnet 5 を選び、公約の 162 ページを OCR しました(費用 約 $3.7
 - 表紙など、政策の無い6ページでは、Claude が区切る代わりに「文章が提供されていません」のような返事を書きました。これらは目で確かめて `data/external/segment_skip_pages.csv` に理由と一緒に記録し、政策0として扱っています。返事の言い回しを見つける仕組みも足しました
 - 本文にそのまま現れない行は 63 行あり、すべて読みました。**作り話はありませんでした**。原因は、離れた行の並べ替え・つなぎ、記号(「。」「:」など)の書き足し、表紙など6ページの返事でした
 - 目次のページと、同じ党・同じ選挙の中で同じ文の2回目以降の行は、D 段階の集計で外しました(下の「党の位置」)。500字を超える行(3行)は、そのまま判定しています
-- コード: `scripts/13_segment.py`。点検表: `reports/segment_check.csv`
+- コード: `scripts/manifesto/04_segment.py`。点検表: `reports/segment_check.csv`
 
 ### 立場の判定(C)
 
@@ -128,7 +128,7 @@ Sonnet 5 を選び、公約の 162 ページを OCR しました(費用 約 $3.7
 - 4,083 政策から、目次のページと同じ文の2回目以降を除き、200行を乱数で選びました。党 × 選挙(21組)ごとに、行数の平方根に比べて数を決めています(行の多い党にかたよらないように)。また、8つの争点の言葉を含む行と含まない行から半分ずつ選んでいます。
 - 200行を、**調整用100行**(決まりとプロンプトを直すのに使う)と**試験用100行**(最後に1回だけ測る)に分けました。
 - 正解は私1人が付けました。党と選挙は見えないようにして付けています。迷った行には印を付けました(48行)。
-- コード: `scripts/14_stance_sample.py`。正解: `data/external/stance_gold/`
+- コード: `scripts/manifesto/05_stance_sample.py`。正解: `data/external/stance_gold/`
 
 **LLM の判定と、正解との一致度**
 
@@ -159,7 +159,7 @@ Claude Sonnet 5(effort: medium)に、正解と同じ見出しと文だけを渡�
 - 4,083 政策すべてを、試験用で測ったのと同じプロンプト(v2.1)で判定しました。行を乱数で混ぜて20行ずつの組にしています(試験用と同じく、色々な党の行が混ざる組にするため)。
 - 結果: 約束 2,711 行・説明 822 行・政策でない 550 行。決まりに合わない答えは 0 行、答えが読めなかった組も 0。205 回で約 69 分、料金は $5.09
 - 政策でないの割合(13%)は、正解の200行(8%)より多く出ています。正解の200行は目次のページと同じ文の行を除いて選んだので、目次の項目のような「政策でない」行が少ないためと考えられます(確かめてはいません)
-- コード: `scripts/14_stance.py`(正解との比較)・`scripts/15_stance_all.py`(全行)。結果: `reports/stance_kappa.csv`・`reports/stance_gold_*.csv`
+- コード: `scripts/manifesto/05_stance.py`(正解との比較)・`scripts/manifesto/06_stance_all.py`(全行)。結果: `reports/stance_kappa.csv`・`reports/stance_gold_*.csv`
 
 ### 党の位置と、再編の前後の変化(D)
 
@@ -186,7 +186,7 @@ Claude Sonnet 5(effort: medium)に、正解と同じ見出しと文だけを渡�
 
 - 補正しない場合の1組は、れいわの社会保障です(+0.90 → +0.47、差の幅 −0.70〜−0.08、p = 0.018)。26組で補正すると p = 0.46 で、偶然と区別できません。
 - 中道改革連合は、争点ごとの行が少なく(5行以上は安全保障11・財政7・社会保障21の3つだけ)、その3つでは、立憲・公明のどちらとの差も幅が 0 をまたぎました。行が1〜4行の争点は、幅が0になるなど信頼できないので、判断に使っていません。
-- 結果の表: `reports/party_position.csv`・`party_movement.csv`・`chudo_compare.csv`・`topic_share.csv`・`topic_share_change.csv`。コード: `scripts/16_party_position.py`
+- 結果の表: `reports/party_position.csv`・`party_movement.csv`・`chudo_compare.csv`・`topic_share.csv`・`topic_share_change.csv`。コード: `scripts/manifesto/07_party_position.py`
 
 **読み方**
 
@@ -227,12 +227,14 @@ Claude Sonnet 5(effort: medium)に、正解と同じ見出しと文だけを渡�
 ## フォルダの構成
 
 ```
-scripts/        処理の本体(番号順に実行)
-  0x_  国会会議録    01_fetch_kokkai.py → 02_preprocess.py
-  1x_  公約          10_download_manifestos.py → 11_extract_text.py → 12_ocr.py → 13_segment_eval.py → 13_segment.py
-                     → 14_stance_sample.py → 14_stance.py → 15_stance_all.py → 16_party_position.py
-  llm_common.py  Claude を呼ぶ共通の関数
-src/            scripts から使う部品
+scripts/        処理の手順(データの種類ごとのフォルダ。フォルダの中は番号順に実行)
+  kokkai/      国会会議録    01_fetch.py → 02_preprocess.py → 03_pilot_sample.py → 04_pilot_label.py
+  manifesto/   公約          01_download.py → 02_extract_text.py → 03_ocr_eval.py → 03_ocr.py
+                             → 04_segment_eval.py → 04_segment.py → 05_stance_sample.py → 05_stance.py
+                             → 06_stance_all.py → 07_party_position.py → 08_party_axes.py
+  utas/        政治家調査    01_positions.py → 02_axes.py(データは各自で入手。下の「データの出典」)
+src/            scripts から使う部品(Claude の呼び方 llm/・公約のラベルの決まり manifesto/・調査の読み込み utas/・
+                ブートストラップと補正 analysis/stats.py など)
 notebooks/      調べたこと・診断の記録
 data/external/  出典の一覧・人が作った正解・対応表(Git に入れる)
 data/raw, data/interim, data/processed   取得したデータ・途中のデータ(Git に入れない)
@@ -243,18 +245,18 @@ reports/        評価の結果
 
 ```
 conda activate survey_on_party_systems      # Python 3.11
-python scripts/10_download_manifestos.py
-python scripts/11_extract_text.py
-python scripts/12_ocr.py                     # Claude API を使う(料金がかかる)
-python scripts/13_segment_eval.py            # lines・rule だけ(無料)
-python scripts/13_segment_eval.py --methods lines rule claude   # Claude 版も(料金がかかる)
-python scripts/13_segment.py                 # 料金の見積もりだけ
-python scripts/13_segment.py --run           # 全ページを区切る(料金がかかる。答えは保存して使い回す)
-python scripts/14_stance.py --run --tag v2   # 調整用100行の判定と κ(料金がかかる)
-python scripts/14_stance.py --run --tag v2.1 --split test --final   # 試験用(最後に1回だけ)
-python scripts/15_stance_all.py              # 全行の料金の見積もりだけ
-python scripts/15_stance_all.py --run        # 全行を判定する(料金がかかる。答えは保存して使い回す)
-python scripts/16_party_position.py          # 党の位置の集計(無料)
+python scripts/manifesto/01_download.py
+python scripts/manifesto/02_extract_text.py
+python scripts/manifesto/03_ocr.py                     # Claude API を使う(料金がかかる)
+python scripts/manifesto/04_segment_eval.py            # lines・rule だけ(無料)
+python scripts/manifesto/04_segment_eval.py --methods lines rule claude   # Claude 版も(料金がかかる)
+python scripts/manifesto/04_segment.py                 # 料金の見積もりだけ
+python scripts/manifesto/04_segment.py --run           # 全ページを区切る(料金がかかる。答えは保存して使い回す)
+python scripts/manifesto/05_stance.py --run --tag v2   # 調整用100行の判定と κ(料金がかかる)
+python scripts/manifesto/05_stance.py --run --tag v2.1 --split test --final   # 試験用(最後に1回だけ)
+python scripts/manifesto/06_stance_all.py              # 全行の料金の見積もりだけ
+python scripts/manifesto/06_stance_all.py --run        # 全行を判定する(料金がかかる。答えは保存して使い回す)
+python scripts/manifesto/07_party_position.py          # 党の位置の集計(無料)
 ```
 
 Claude API を使う処理には、`.env` に `ANTHROPIC_API_KEY` が必要です(`.env` は Git に入れていません)。
@@ -263,6 +265,7 @@ Claude API を使う処理には、`.env` に `ANTHROPIC_API_KEY` が必要で�
 
 - **選挙公約**: 各政党の公式サイトで公開されている PDF・Web ページ。URL と取得日は `data/external/manifesto_sources.csv` にあります。このリポジトリに含まれる公約の文章(`data/external/ocr_gt/`・`data/external/segment_gold/`・`data/external/segment_heldout/`・`data/external/stance_gold/`)は、方法の検証のための一部の引用で、著作権は各政党にあります。
 - **国会会議録**: [国会会議録検索システム](https://kokkai.ndl.go.jp/) の API(2025年1月〜2026年7月の発言)。
+- **政治家調査**: 東大谷口研・朝日調査データを使用した([東京大学谷口研究室・朝日新聞社共同調査](https://www.masaki.j.u-tokyo.ac.jp/utas/utasindex.html))。学術目的に限って使っています。データ・コードブックは再配布できないので、このリポジトリには含めていません。`scripts/utas/` を動かすには、研究室のサイトから各自で入手して `data/raw/utas/` に置いてください。
 
 ## ライセンス
 

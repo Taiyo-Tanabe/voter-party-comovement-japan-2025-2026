@@ -1,13 +1,13 @@
 """使い方(プロジェクトのルートで実行):
-    python scripts/01_fetch_kokkai.py                          # 2025-01〜2026-07
-    python scripts/01_fetch_kokkai.py --start 2026-08 --end 2026-08
-    python scripts/01_fetch_kokkai.py --start 2025-03 --end 2025-03 --force   # 取り直し
+    python scripts/kokkai/01_fetch.py                          # 2025-01〜2026-07
+    python scripts/kokkai/01_fetch.py --start 2026-08 --end 2026-08
+    python scripts/kokkai/01_fetch.py --start 2025-03 --end 2025-03 --force   # 取り直し
 """
 import argparse
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]   # scripts/ の1つ上 = プロジェクトのルート
+ROOT = Path(__file__).resolve().parents[2]      # scripts/kokkai/ の2つ上 = プロジェクトのルート
 sys.path.insert(0, str(ROOT))
 from src.collect.kokkai import fetch_month, make_session, save_month  # noqa: E402
 

@@ -1,18 +1,20 @@
-"""Claude を呼ぶ共通の関数(13_segment の方法比べと、この後の立場の判定で使う)。
+"""Claude を呼ぶ共通の関数(公約の OCR・行分け・立場の判定と、会議録の試しで使う)。
 
-OCR(12_ocr.py)で分かったことを最初から入れておく:
+旧 scripts/llm_common.py。
+
+OCR(scripts/manifesto/03_ocr.py)で分かったことを最初から入れておく:
     - Sonnet 5 は答える前に「考える(thinking)」ことがあり、その分も出力トークン(料金)に入る。
       max_tokens が小さいと、考えるだけで上限に達して答えが空になる(参政2025 p1 t2)→ 上限を大きくとる
     - 返事の終わり方(stop_reason)と、考えたトークン数を記録する
     - 答え(text の部品)が空、または上限で打ち切られたら、警告を返す(黙って抜けないように)
 
-立場の判定(14_stance.py)で足したこと:
+立場の判定(scripts/manifesto/05_stance.py)で足したこと:
     - system: 毎回同じ前置き(コードブック)を system に入れ、cache=True ならプロンプトキャッシュを使う
       (2回目からは前置きを安く読む。書き込み 1.25倍・読み込み 0.1倍の料金)
 """
 import time
 
-# USD / 100万トークン(2026-10 の料金表。12_ocr_eval.py の METHODS と同じ値)
+# USD / 100万トークン(2026-10 の料金表。03_ocr_eval.py の METHODS と同じ値)
 PRICES = {
     "claude-sonnet-5": (2.0, 10.0),
     "claude-haiku-4-5-20251001": (1.0, 5.0),
@@ -24,7 +26,7 @@ def make_client():
     from pathlib import Path
     from dotenv import load_dotenv
     import anthropic
-    load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+    load_dotenv(Path(__file__).resolve().parents[2] / ".env")   # src/llm/ の2つ上 = プロジェクトのルート
     return anthropic.Anthropic()
 
 

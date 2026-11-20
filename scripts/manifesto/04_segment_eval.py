@@ -1,4 +1,4 @@
-"""13_segment の方法比べ: ページの本文を「1行 = 1政策」に分ける方法を、手で作った正解と比べて採点する。
+"""04_segment の方法比べ: ページの本文を「1行 = 1政策」に分ける方法を、手で作った正解と比べて採点する。
 
 正解: data/external/segment_gold/<選挙>_<文書>_p<ページ>.txt(書き方は同じフォルダの _書き方.md)
     - 1行 = 1政策。`#` で始まる行は見出し(次の `#` まで、下の政策に付く)
@@ -6,8 +6,8 @@
     - 行頭の印(● ○ 〇 ・ ─ ❶ ① など)・行頭の1〜2桁の番号・空白は、比べる前に取り除く
 
 使い方(プロジェクトのフォルダで):
-    python scripts/13_segment_eval.py                          # 何もしない場合(lines)とルール版(rule)を採点(無料)
-    python scripts/13_segment_eval.py --methods lines rule claude   # Claude 版も(API の料金がかかる。答えは保存して使い回す)
+    python scripts/manifesto/04_segment_eval.py                          # 何もしない場合(lines)とルール版(rule)を採点(無料)
+    python scripts/manifesto/04_segment_eval.py --methods lines rule claude   # Claude 版も(API の料金がかかる。答えは保存して使い回す)
 
 出力:
     data/interim/manifestos/segment_eval/claude/<選挙>_<文書>_p<ページ>.txt と calls.csv(Claude の答えと呼んだ記録)
@@ -16,13 +16,15 @@
 """
 import argparse
 import re
+import sys
 import unicodedata
 from collections import Counter
 from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]      # scripts/manifesto/ の2つ上 = プロジェクトのルート
+sys.path.insert(0, str(ROOT))                    # src/ を読み込めるように
 PAGES = ROOT / "data" / "interim" / "manifestos" / "pages_ocr.parquet"
 GOLD_DIR = ROOT / "data" / "external" / "segment_gold"
 REPORT = ROOT / "reports" / "segment_eval.csv"
@@ -221,7 +223,7 @@ _client = None
 def seg_claude(page_text, doc, key=None, force=False, effort=None, base=CLAUDE_DIR):
     """Claude に「1行 = 1政策」に書き直させる。答えは保存し、次からはそれを使う(--force で読み直し)。
     effort を指定したときは、答えを別のフォルダ(claude_low など)に保存する(設定ごとに比べるため)。
-    base: 答えを保存するフォルダ(13_segment.py の本番では別のフォルダを渡す)"""
+    base: 答えを保存するフォルダ(04_segment.py の本番では別のフォルダを渡す)"""
     global _client
     folder = base if effort is None else base.with_name(f"{base.name}_{effort}")
     out = folder / f"{key[0]}_{key[1]}_p{key[2]:03d}.txt"
@@ -229,7 +231,7 @@ def seg_claude(page_text, doc, key=None, force=False, effort=None, base=CLAUDE_D
         saved = out.read_text(encoding="utf-8")
         if saved.strip():                               # 空のファイル(前に失敗した答え)は使わず、呼び直す
             return parse_items(saved)
-    from llm_common import call_claude, make_client
+    from src.llm.client import call_claude, make_client
     if _client is None:
         _client = make_client()
     text, meta = call_claude(_client, CLAUDE_MODEL, PROMPT.format(text=page_text), effort=effort)

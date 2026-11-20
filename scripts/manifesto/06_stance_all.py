@@ -1,16 +1,16 @@
 """C 段階 ⑤: マニフェストの全部の行(policies.parquet の 4,083 行)に、Claude で立場のラベルを付ける。
 
 決まり:
-    - プロンプトは 14_stance.py と全く同じもの(試験用で測った v2.1 = コードブック 0.4.1)を使う。
+    - プロンプトは 05_stance.py と全く同じもの(試験用で測った v2.1 = コードブック 0.4.1)を使う。
       測った条件と変えると、試験用の κ がこのラベルの質の目安にならなくなるため
-    - 14_stance.py と同じく、Claude に渡すのは見出しと文だけ(党・選挙は渡さない)
+    - 05_stance.py と同じく、Claude に渡すのは見出しと文だけ(党・選挙は渡さない)
     - 20行ずつ渡す。組は全部の行を乱数で混ぜて作る(試験用と同じく、色々な党の行が混ざる組にする)
     - ラベルは全部の行に付ける。目次のページ・同じ文の行を外すのは集計のとき(D 段階)
     - 答えが読めなかった組は .bad にして飛ばす。もう一度実行すると、その組だけやり直す
 
 使い方(プロジェクトのフォルダで):
-    python scripts/15_stance_all.py          # 料金の見積もりを出すだけ(Claude は呼ばない)
-    python scripts/15_stance_all.py --run    # 判定する(途中で止めても、もう一度実行すれば続きから)
+    python scripts/manifesto/06_stance_all.py          # 料金の見積もりを出すだけ(Claude は呼ばない)
+    python scripts/manifesto/06_stance_all.py --run    # 判定する(途中で止めても、もう一度実行すれば続きから)
 
 出力:
     data/interim/manifestos/stance/all_<tag>/batch_XXX.txt   Claude の答え(保存済みの組は呼ばない)
@@ -24,17 +24,16 @@ from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from llm_common import PRICES, call_claude, make_client  # noqa: E402
-
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]      # scripts/manifesto/ の2つ上 = プロジェクトのルート
+sys.path.insert(0, str(ROOT))
+from src.llm.client import PRICES, call_claude, make_client  # noqa: E402
 POLICIES = ROOT / "data" / "interim" / "manifestos" / "policies.parquet"
 OUT = ROOT / "data" / "processed" / "policies_stance.parquet"
 
-# 14_stance.py の決まり(プロンプト・答えの読み方・モデル)をそのまま使う。名前が数字で始まるので import 文では読めない
-_spec = importlib.util.spec_from_file_location("stance14", Path(__file__).resolve().parent / "14_stance.py")
-s14 = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(s14)
+# 05_stance.py の決まり(プロンプト・答えの読み方・モデル)をそのまま使う。名前が数字で始まるので import 文では読めない
+_spec = importlib.util.spec_from_file_location("stance05", Path(__file__).resolve().parent / "05_stance.py")
+s05 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(s05)
 
 TAG = "v2.1"     # 試験用で測った版と同じ
 SEED = 0
@@ -48,16 +47,16 @@ def main():
     p = pd.read_parquet(POLICIES).reset_index(drop=True)
     p.insert(0, "id", [f"P{i + 1:04d}" for i in range(len(p))])        # 行の番号(policies.parquet の並び順)
     order = p.sample(frac=1, random_state=SEED)                           # 組を作るために混ぜる
-    batches = [order.iloc[i:i + s14.BATCH] for i in range(0, len(order), s14.BATCH)]
-    system = s14.SYSTEM_HEAD + s14.CODEBOOK.read_text(encoding="utf-8")
-    out_dir = s14.STANCE_DIR / f"all_{TAG}"
+    batches = [order.iloc[i:i + s05.BATCH] for i in range(0, len(order), s05.BATCH)]
+    system = s05.SYSTEM_HEAD + s05.CODEBOOK.read_text(encoding="utf-8")
+    out_dir = s05.STANCE_DIR / f"all_{TAG}"
 
-    # 料金の見積もり(14_stance.py と同じ大まかな数え方)
-    p_in, p_out = PRICES[s14.MODEL]
+    # 料金の見積もり(05_stance.py と同じ大まかな数え方)
+    p_in, p_out = PRICES[s05.MODEL]
     sys_tok = len(system)
-    row_tok = sum(len(s14.build_prompt(b)) for b in batches)
+    row_tok = sum(len(s05.build_prompt(b)) for b in batches)
     est = (sys_tok * p_in * 1.25 + sys_tok * p_in * 0.1 * (len(batches) - 1)
-           + row_tok * p_in + len(batches) * (3000 + 60 * s14.BATCH) * p_out) / 1e6
+           + row_tok * p_in + len(batches) * (3000 + 60 * s05.BATCH) * p_out) / 1e6
     print(f"全 {len(p)} 行・{len(batches)} 回・見積もり 約 ${est:.2f}(tag {TAG})")
     if not args.run:
         print("Claude を呼ぶときは --run を付ける")
@@ -70,7 +69,7 @@ def main():
     for k, b in enumerate(batches):
         path = out_dir / f"batch_{k:03d}.txt"
         if not (path.exists() and path.read_text(encoding="utf-8").strip()):
-            text, rec = call_claude(client, s14.MODEL, s14.build_prompt(b), effort=s14.EFFORT,
+            text, rec = call_claude(client, s05.MODEL, s05.build_prompt(b), effort=s05.EFFORT,
                                     system=system, cache=True)
             path.write_text(text, encoding="utf-8")
             rec.update({"batch": k, "tag": TAG})
@@ -78,7 +77,7 @@ def main():
                                        encoding="utf-8-sig")
             print(f"  {k + 1}/{len(batches)} ${rec['cost_usd']} {rec['seconds']}秒 {rec['warning']}")
         try:
-            answers.update(s14.parse_answer(path.read_text(encoding="utf-8"), list(b.id)))
+            answers.update(s05.parse_answer(path.read_text(encoding="utf-8"), list(b.id)))
         except ValueError as e:                                           # 答えが読めない組は飛ばして、あとでやり直す
             path.replace(path.with_suffix(".bad"))
             bad_batches.append(k)

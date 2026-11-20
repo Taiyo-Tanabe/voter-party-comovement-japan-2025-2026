@@ -1,20 +1,16 @@
-"""F 段階 ①: 東大谷口研・朝日調査(UTAS)の政治家調査から、党ごと・選挙ごとの位置を出す。
+"""UTAS ①: 東大谷口研・朝日調査(UTAS)の政治家調査から、党ごと・選挙ごとの位置を出す。
 
-公約(16_party_position.py)とは別の物差しとして使う。答えは候補者1人ずつの5段階。
+公約(scripts/manifesto/07_party_position.py)とは別の物差しとして使う。答えは候補者1人ずつの5段階。
 
-決まり:
-    - 質問と8つの争点の対応、向き、年ごとの列の名前は data/external/utas_items.csv(手で作った)
-    - 年ごとの党の番号は data/external/utas_party_codes.csv(手で作った)。諸派・無所属などは使わない
-    - 答えは 1(賛成・A に近い)〜5(反対・B に近い)、99 は無回答。−1〜+1 にそろえる:
-        (3 − 答え) ÷ 2 × 向き     → 公約の立場(+1 / 0 / −1)と同じ向きになる
+決まり(読み込み・答えのそろえ方は src/utas/survey.py):
     - 党 × 選挙 × 質問ごとに、平均・人数・95% の幅(候補者を選び直すブートストラップ)
     - 争点ごとの値 = 候補者1人ずつ、その争点の質問の平均をとり、それを党ごとに平均する
-    - 2025 → 2026 の動き: 差の幅と p 値を出し、Benjamini–Hochberg 法で補正(16 と同じ考え方)
+    - 2025 → 2026 の動き: 差の幅と p 値を出し、Benjamini–Hochberg 法で補正(公約の 07 と同じ考え方)
     - 中道 2026 を、立憲 2025・公明 2025 と比べる。中道の中を出身政党(CRA)で分けた値も出す
 
-使い方: python scripts/17_utas_positions.py
+使い方: python scripts/utas/01_positions.py
 
-出力(研究室の返事が来るまで公開しないので、git に入らない data/processed/utas/ に書く):
+出力(UTAS の結果は報告書の PDF にだけ載せるので、git に入らない data/processed/utas/ に書く):
     utas_item_position.csv     党 × 選挙 × 質問
     utas_issue_position.csv    党 × 選挙 × 争点
     utas_movement.csv          両方の選挙にある党の、争点ごとの動き
@@ -23,73 +19,16 @@
 
 データ: 東大谷口研・朝日調査データを使用した。データは data/raw/utas/ にあり、再配布しない。
 """
-import importlib.util
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-RAW = ROOT / "data" / "raw" / "utas"
-ITEMS = ROOT / "data" / "external" / "utas_items.csv"
-PARTIES = ROOT / "data" / "external" / "utas_party_codes.csv"
-OUT = ROOT / "data" / "processed" / "utas"
-
-FILES = {2025: "2025UTASP20250811.csv", 2026: "2026UTASP20260220.csv"}
-BEFORE, AFTER = 2025, 2026
-N_BOOT = 10_000
-MIN_N = 5            # 判断に使う最小の人数(16 と同じ)
-ALPHA = 0.05
-SEED = 0
-CRA_NAMES = {1: "中道(立憲出身の前職)", 2: "中道(公明出身の前職)", 3: "中道(その他)"}
-
-# 16_party_position.py の ci・boot_p・bh をそのまま使う
-_spec = importlib.util.spec_from_file_location("pos16", Path(__file__).resolve().parent / "16_party_position.py")
-pos16 = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(pos16)
-ci, boot_p, bh = pos16.ci, pos16.boot_p, pos16.bh
-
-
-def load_year(year, items, parties):
-    """1年分を読み、候補者 × 質問の −1〜+1 の表にする"""
-    raw = pd.read_csv(RAW / FILES[year], encoding="cp932")
-    codes = parties[parties.year == year].set_index("code").party
-    party = raw.PARTY.map(codes)
-    raw = raw[party.notna()]
-    cols = {"ID": raw.ID, "party": party[party.notna()]}
-    if "CRA" in raw:
-        cols["cra"] = raw.CRA.map(CRA_NAMES)
-    for r in items.itertuples():
-        x = pd.to_numeric(raw[getattr(r, f"col_{year}")], errors="coerce")
-        x = x.where(x.between(1, 5))                                   # 99(無回答)などは空にする
-        cols[r.item] = (3 - x) / 2 * r.direction                       # 1(賛成)→ +1、3 → 0、5(反対)→ −1。向きを合わせる
-    out = pd.DataFrame(cols)
-    out["year"] = year
-    return out
-
-
-def boot(values, rng):
-    """候補者を選び直して平均を N_BOOT 回作る"""
-    v = values.dropna().to_numpy()
-    if len(v) == 0:
-        return None
-    return v[rng.integers(0, len(v), size=(N_BOOT, len(v)))].mean(axis=1)
-
-
-def summarize(d, cols, group, rng, kind):
-    """group ごと・列ごとに、平均・人数・幅。ブートストラップの結果も返す"""
-    rows, boots = [], {}
-    for key, g in d.groupby(group):
-        key = key if isinstance(key, tuple) else (key,)
-        for c in cols:
-            b = boot(g[c], rng)
-            if b is None:
-                continue
-            boots[key + (c,)] = b
-            lo, hi = ci(b)
-            rows.append(dict(zip(group, key)) | {kind: c, "n": int(g[c].notna().sum()),
-                                                  "mean": round(g[c].mean(), 3), "ci_lo": lo, "ci_hi": hi})
-    return pd.DataFrame(rows), boots
+ROOT = Path(__file__).resolve().parents[2]      # scripts/utas/ の2つ上 = プロジェクトのルート
+sys.path.insert(0, str(ROOT))
+from src.analysis.stats import ALPHA, MIN_N, SEED, bh, boot_p, ci  # noqa: E402
+from src.utas.survey import AFTER, BEFORE, FILES, ITEMS, OUT, PARTIES, load_year, summarize  # noqa: E402
 
 
 def main():

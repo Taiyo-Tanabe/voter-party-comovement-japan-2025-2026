@@ -1,7 +1,7 @@
 """集めた公約(PDF・HTML)から本文を取り出し、ページごとの表と読みやすいテキストを保存する。
 
 使い方(プロジェクトのフォルダで):
-    python scripts/11_extract_text.py
+    python scripts/manifesto/02_extract_text.py
 
 入力: data/external/manifesto_sources.csv と、そこに書かれた data/raw/manifestos/ のファイル
 出力:
@@ -14,8 +14,8 @@
     1. 同じ行・前の行を含む行が続いたら1つにまとめる(共産党の PDF は影付きの見出しが2回取れる)
     2. 多くのページに出てくる短い行(ヘッダー・フッター)を除く
     3. ページ番号だけの行を除く
-政策項目への分割や、HTML のメニュー部分の除去は 13_segment で行う。
-文字が取れないページ(画像だけのページ)は needs_ocr=True として残し、12_ocr で埋める。
+政策項目への分割や、HTML のメニュー部分の除去は 04_segment で行う。
+文字が取れないページ(画像だけのページ)は needs_ocr=True として残し、03_ocr で埋める。
 """
 import re
 import unicodedata
@@ -26,7 +26,7 @@ from pathlib import Path
 import pandas as pd
 import pymupdf
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]      # scripts/manifesto/ の2つ上 = プロジェクトのルート
 SOURCES = ROOT / "data" / "external" / "manifesto_sources.csv"
 OUT_DIR = ROOT / "data" / "interim" / "manifestos"
 TEXT_DIR = OUT_DIR / "text"
@@ -151,7 +151,7 @@ def main():
     for r in src.itertuples():
         path = ROOT / r.file
         if not path.exists():
-            print(f"[ファイルなし] {r.file}  ← 10_download_manifestos.py を先に実行")
+            print(f"[ファイルなし] {r.file}  ← 01_download.py を先に実行")
             continue
         doc = path.stem
         kind = KIND_OVERRIDES.get((r.election, doc), doc_kind(doc))

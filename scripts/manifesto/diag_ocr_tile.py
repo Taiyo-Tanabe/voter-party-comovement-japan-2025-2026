@@ -1,10 +1,10 @@
 """1枚のタイルを OCR と同じ条件で Claude に読ませ、返事の中身を詳しく調べる(点検用・本番の結果は変えない)。
 
-12_ocr.py は返事のうち「文字(text)」の部品だけを保存するので、それ以外の部品や
+03_ocr.py は返事のうち「文字(text)」の部品だけを保存するので、それ以外の部品や
 返事の終わり方(stop_reason)は記録に残らない。出力が空だったタイルの原因を調べるために使う。
 
 使い方(プロジェクトのフォルダで):
-    python scripts/diag_ocr_tile.py data/interim/manifestos/ocr/tiles/2025_upper/sanseito/p001_t2.png
+    python scripts/manifesto/diag_ocr_tile.py data/interim/manifestos/ocr/tiles/2025_upper/sanseito/p001_t2.png
 
 出力:
     画面: stop_reason・部品ごとの種類と長さ・先頭の文字・トークン数
@@ -18,15 +18,15 @@ from pathlib import Path
 
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]      # scripts/manifesto/ の2つ上 = プロジェクトのルート
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-ev = importlib.import_module("12_ocr_eval")     # 本番と同じ PROMPT・モデル設定を使う
+ev = importlib.import_module("03_ocr_eval")     # 本番と同じ PROMPT・モデル設定を使う
 DIAG_DIR = ROOT / "data" / "interim" / "manifestos" / "ocr" / "diag"
 
 
 def main():
     if len(sys.argv) != 2:
-        sys.exit("使い方: python scripts/diag_ocr_tile.py <タイル画像のパス>")
+        sys.exit("使い方: python scripts/manifesto/diag_ocr_tile.py <タイル画像のパス>")
     tile = Path(sys.argv[1])
     cfg = ev.METHODS["claude-sonnet"]
 

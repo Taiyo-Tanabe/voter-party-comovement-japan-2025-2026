@@ -1,12 +1,12 @@
-"""重点公約の全ページを、Claude で「1行 = 1政策」の表にする(13_segment の本番)。
+"""重点公約の全ページを、Claude で「1行 = 1政策」の表にする(04_segment の本番)。
 
-方法は 13_segment_eval.py で比べて決めたもの(Claude Sonnet 5・effort medium)をそのまま使う。
-プロンプト・Claude の呼び方・答えの読み方は 13_segment_eval.py から読み込み、採点した方法と本番がずれないようにする。
+方法は 04_segment_eval.py で比べて決めたもの(Claude Sonnet 5・effort medium)をそのまま使う。
+プロンプト・Claude の呼び方・答えの読み方は 04_segment_eval.py から読み込み、採点した方法と本番がずれないようにする。
 
 使い方(プロジェクトのフォルダで):
-    python scripts/13_segment.py                 # 料金の見積もりを出すだけ(Claude は呼ばない)
-    python scripts/13_segment.py --limit 5 --run # 最初の5ページだけ試す(出力の表もその5ページ分だけになる)
-    python scripts/13_segment.py --run           # 全ページ(答えを保存済みのページは呼ばない。途中で止めても続きから)
+    python scripts/manifesto/04_segment.py                 # 料金の見積もりを出すだけ(Claude は呼ばない)
+    python scripts/manifesto/04_segment.py --limit 5 --run # 最初の5ページだけ試す(出力の表もその5ページ分だけになる)
+    python scripts/manifesto/04_segment.py --run           # 全ページ(答えを保存済みのページは呼ばない。途中で止めても続きから)
 
 出力:
     data/interim/manifestos/policies.parquet   1行 = 1政策の表
@@ -27,10 +27,10 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-ev = importlib.import_module("13_segment_eval")   # 採点に使ったものと同じ PROMPT・seg_claude・parse_items を使う
+ev = importlib.import_module("04_segment_eval")   # 採点に使ったものと同じ PROMPT・seg_claude・parse_items を使う
 
 ROOT = ev.ROOT
-EFFORT = "medium"                                  # 13_segment_eval.py で比べて決めた(high と同じ F1 で料金は約3分の2)
+EFFORT = "medium"                                  # 04_segment_eval.py で比べて決めた(high と同じ F1 で料金は約3分の2)
 BASE = ROOT / "data" / "interim" / "manifestos" / "segment" / "claude"   # 実際の保存先は claude_medium
 ANSWERS = BASE.with_name(f"{BASE.name}_{EFFORT}")
 EVAL_ANSWERS = ev.CLAUDE_DIR.with_name(f"{ev.CLAUDE_DIR.name}_{EFFORT}")  # 採点のときの答え(同じ設定なので使い回す)
@@ -53,7 +53,7 @@ def has_answer(key):
 
 
 def flat(text):
-    """作文の確認用: 本文の空白・改行をすべて消して1本につなぐ(13_segment_eval.py の score() と同じ)"""
+    """作文の確認用: 本文の空白・改行をすべて消して1本につなぐ(04_segment_eval.py の score() と同じ)"""
     return re.sub(r"\s", "", unicodedata.normalize("NFKC", text))
 
 
