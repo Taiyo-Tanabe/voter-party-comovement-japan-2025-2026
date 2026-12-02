@@ -37,23 +37,26 @@ def _get(session, params, retries=5):
         time.sleep(wait)
     raise RuntimeError(f"取得に失敗: {params}")
 
-def fetch_month(year, month, session=None):
-    """year年month月の発言を全件取得して辞書で返す"""
+
+def fetch_month(year, month, session=None, word=None):
+    """year年month月の発言を全件取得して辞書で返す。word を渡すと、その言葉を含む発言だけ"""
     session = session or make_session()
     last = calendar.monthrange(year, month)[1]
     params = {
-        "from": f"{year}-{month:02d}-01", 
-        "until": f"{year}-{month:02d}-{last}", 
-        "maximumRecords": PER_PAGE, 
-        "recordPacking": "json", 
+        "from": f"{year}-{month:02d}-01",
+        "until": f"{year}-{month:02d}-{last}",
+        "maximumRecords": PER_PAGE,
+        "recordPacking": "json",
         "startRecord": 1
     }
+    if word:
+        params["any"] = word
     records, total = [], 0
     while True:
         data = _get(session, params)
         total = data.get("numberOfRecords", 0)
         records += data.get("speechRecord", [])   # 0件のときはキー自体が無い
-        print(f" {year}-{month:02d}: {len(records)}/{total}", end="\r")
+        print(f" {year}-{month:02d} {word or ''}: {len(records)}/{total}   ", end="\r")
         time.sleep(INTERVAL)
         nxt = data.get("nextRecordPosition")
         if not nxt:
@@ -61,12 +64,13 @@ def fetch_month(year, month, session=None):
         params["startRecord"] = nxt
     print()
     return {
-        "year": year, 
-        "month": month, 
-        "numberOfRecords": total, 
-        "fetched_at": datetime.now().isoformat(timespec="seconds"), 
+        "year": year,
+        "month": month,
+        "numberOfRecords": total,
+        "fetched_at": datetime.now().isoformat(timespec="seconds"),
         "speechRecord": records
     }
+
 
 def save_month(result, out_dir):
     """一時ファイルに書いてから名前を変える(途中で止まっても壊れたファイルを残さない)"""
