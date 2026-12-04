@@ -12,7 +12,7 @@
 
 ### 何が起きたか
 
-2025年から2026年にかけて、日本の政党の組み合わせが大きく変わりました。
+2025年から2026年にかけて、日本の連立の枠組みと、与野党の対立の構図が大きく変わりました。
 
 | 時期 | 出来事 |
 |---|---|
@@ -57,7 +57,7 @@
 **問い3(有権者): まだ始めていない**
 - 党の位置と動きを測れるようになってから始めます。
 
-**問いを支える測り方について分かったこと**
+**その他の判明事項**
 - Claude の立場の判定は、1つずつでは強くないが、党ごとにまとめると人の判定とよく合います(公約の試験用で、党 × 争点の平均の相関 0.82)。
 - 会議録では、Claude と私が強める・抑えるの向きを取り違えた発言は0件で、食い違いのほとんどは「立場が読み取れるか」や「真ん中か」の境目でした。
 - 詳しい記録: [docs/manifesto.md](docs/manifesto.md)(公約)・[docs/kokkai.md](docs/kokkai.md)(会議録)
@@ -86,18 +86,18 @@
 
 ## 参考文献
 
-- Benoit, K., Conway, D., Lauderdale, B. E., Laver, M., & Mikhaylov, S. (2016). Crowd-sourced Text Analysis: Reproducible and Agile Production of Political Data. *American Political Science Review*, 110(2), 278–295. https://doi.org/10.1017/S0003055416000058
+- Benoit, K., Conway, D., Lauderdale, B. E., Laver, M., & Mikhaylov, S. (2016). Crowd-sourced Text Analysis: Reproducible and Agile Production of Political Data. *American Political Science Review*, 110(2), 278–295. https://doi.org/10.1017/S0003055416000058 (本文: https://repository.essex.ac.uk/22938/1/Crowd-sourced_text_anlaysis.pdf)
 - Burnham, M. (2024). Stance detection: a practical guide to classifying political beliefs in text. *Political Science Research and Methods*. https://doi.org/10.1017/psrm.2024.35
 - Downs, A. (1957). *An Economic Theory of Democracy*. New York: Harper and Brothers.
-- Engström, G., Axelsson, S., Gars, J., Källman, S., & Lindahl, T. (2026). Speech-Based Measurement of Polarization Using Text-as-Data. Beijer Discussion Paper Series No. 285. Beijer Institute of Ecological Economics, The Royal Swedish Academy of Sciences.
-- Halterman, A., & Keith, K. A. (2025). Codebook LLMs: Evaluating LLMs as Measurement Tools for Political Science Concepts. *Political Analysis*. https://doi.org/10.1017/pan.2025.10017
-- Kato, K., & Cochrane, C. (2025). KOKKAI DOC: An LLM-driven framework for scaling parliamentary representatives. arXiv:2505.07118.
-- Kato, K., Purnomo, A., Cochrane, C., & Saqur, R. (2024). L(u)PIN: LLM-based Political Ideology Nowcasting. arXiv:2405.07320.
-- Laver, M., Benoit, K., & Garry, J. (2003). Extracting Policy Positions from Political Texts Using Words as Data. *American Political Science Review*, 97(2), 311–331. https://doi.org/10.1017/S0003055403000698
+- Engström, G., Axelsson, S., Gars, J., Källman, S., & Lindahl, T. (2026). Speech-Based Measurement of Polarization Using Text-as-Data. Beijer Discussion Paper Series No. 285. Beijer Institute of Ecological Economics, The Royal Swedish Academy of Sciences. https://beijer.kva.se/wp-content/uploads/2026/03/Disc285_Engstrom-et-al_2026.pdf
+- Halterman, A., & Keith, K. A. (2025). Codebook LLMs: Evaluating LLMs as Measurement Tools for Political Science Concepts. *Political Analysis*. https://doi.org/10.1017/pan.2025.10017 (本文: https://arxiv.org/abs/2407.10747)
+- Kato, K., & Cochrane, C. (2025). KOKKAI DOC: An LLM-driven framework for scaling parliamentary representatives. arXiv:2505.07118. https://arxiv.org/abs/2505.07118
+- Kato, K., Purnomo, A., Cochrane, C., & Saqur, R. (2024). L(u)PIN: LLM-based Political Ideology Nowcasting. arXiv:2405.07320. https://arxiv.org/abs/2405.07320
+- Laver, M., Benoit, K., & Garry, J. (2003). Extracting Policy Positions from Political Texts Using Words as Data. *American Political Science Review*, 97(2), 311–331. https://doi.org/10.1017/S0003055403000698 (本文: https://kenbenoit.net/pdfs/WORDSCORESAPSR.pdf)
 - Le Mens, G., & Gallego, A. (2025). Positioning Political Texts with Large Language Models by Asking and Averaging. *Political Analysis*, 33(3), 274–282. https://doi.org/10.1017/pan.2024.29
 - Matsuo, A., & Fukumoto, K. (2025). Legislators' sentiment analysis supervised by legislators. *Political Science Research and Methods*. https://doi.org/10.1017/psrm.2025.10048
 - Zaller, J. R. (1992). *The Nature and Origins of Mass Opinion*. Cambridge: Cambridge University Press.
-- 尾崎慎太郎・横山大作 (2024). 国会議事録を使用した政党ごとのスタンス変遷の分析. 言語処理学会 第30回年次大会 発表論文集, 2487–2491.
+- 尾崎慎太郎・横山大作 (2024). 国会議事録を使用した政党ごとのスタンス変遷の分析. 言語処理学会 第30回年次大会 発表論文集, 2487–2491. https://www.anlp.jp/proceedings/annual_meeting/2024/pdf_dir/D9-3.pdf
 
 **使ったモデル**
 - 東北大学 BERT: [`tohoku-nlp/bert-base-japanese-v3`](https://huggingface.co/tohoku-nlp/bert-base-japanese-v3)(会議録の埋め込みの診断)
