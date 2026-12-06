@@ -130,4 +130,4 @@ reports/             評価の結果
 
 - 文字の読み取り(OCR)・政策の区切り・立場の判定には、Claude(Anthropic)を使っています。
 - 立場の正解(公約の200行、会議録の1回目110件・2回目267件)は、私が付けました。Claude の答えは、付け終えたあとに見ています。正解の作り方の詳しい記録は [docs/manifesto.md](docs/manifesto.md) にあります。
-- コードの作成には Claude を補助として使い、内容を確認したうえで採用しています。ただし、`scripts/manifesto/08_party_axes.py` と `scripts/utas/02_axes.py` は、まだ読み終えていません。
+- コードの作成には Claude を補助として使い、内容を確認したうえで採用しています。

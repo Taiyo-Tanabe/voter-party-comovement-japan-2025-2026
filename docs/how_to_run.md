@@ -44,8 +44,8 @@ scripts/        処理の手順(データの種類ごとのフォルダ。フォ
                              → 08_pilot2_label.py → 09_pilot2_score.py → 10_bert_filter_check.py
   manifesto/   公約          01_download.py → 02_extract_text.py → 03_ocr_eval.py → 03_ocr.py
                              → 04_segment_eval.py → 04_segment.py → 05_stance_sample.py → 05_stance.py
-                             → 06_stance_all.py → 07_party_position.py → 08_party_axes.py
-  utas/        政治家調査    01_positions.py → 02_axes.py(データは各自で入手。下の「データの出典」)
+                             → 06_stance_all.py → 07_party_position.py
+  utas/        政治家調査    01_positions.py(データは各自で入手。README の「データの出典」)
 src/            scripts から使う部品(Claude の呼び方 llm/・公約のラベルの決まり manifesto/・調査の読み込み utas/・
                 ブートストラップと補正 analysis/stats.py など)
 notebooks/      調べたこと・診断の記録
