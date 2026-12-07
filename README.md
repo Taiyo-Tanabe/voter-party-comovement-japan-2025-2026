@@ -113,7 +113,7 @@ data/external/       出典の一覧・人が作った正解・対応表(Git に
 reports/             評価の結果
 ```
 
-番号順の手順とコマンドは [docs/how_to_run.md](docs/how_to_run.md) にあります。Claude API を使う処理には、`.env` に `ANTHROPIC_API_KEY` が必要です(`.env` は Git に入れていません)。
+フォルダとファイルの全部の一覧と役割は [docs/folders.md](docs/folders.md)、番号順の手順とコマンドは [docs/how_to_run.md](docs/how_to_run.md) にあります。Claude API を使う処理には、`.env` に `ANTHROPIC_API_KEY` が必要です(`.env` は Git に入れていません)。
 
 ## データの出典
 
