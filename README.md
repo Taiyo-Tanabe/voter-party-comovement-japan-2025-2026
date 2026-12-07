@@ -60,7 +60,7 @@
 **その他の判明事項**
 - Claude の立場の判定は、1つずつでは強くないが、党ごとにまとめると人の判定とよく合います(公約の試験用で、党 × 争点の平均の相関 0.82)。
 - 会議録では、Claude と私が強める・抑えるの向きを取り違えた発言は0件で、食い違いのほとんどは「立場が読み取れるか」や「真ん中か」の境目でした。
-- 詳しい記録: [docs/manifesto.md](docs/manifesto.md)(公約)・[docs/kokkai.md](docs/kokkai.md)(会議録)
+- 詳しい記録: [docs/manifesto.md](docs/manifesto.md)(公約)・[docs/kokkai.md](docs/kokkai.md)(会議録)・[docs/history.md](docs/history.md)(研究の経過)
 
 ## 方法で気をつけていること
 
