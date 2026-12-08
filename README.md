@@ -60,7 +60,7 @@
 **その他の判明事項**
 - Claude の立場の判定は、1つずつでは強くないが、党ごとにまとめると人の判定とよく合います(公約の試験用で、党 × 争点の平均の相関 0.82)。
 - 会議録では、Claude と私が強める・抑えるの向きを取り違えた発言は0件で、食い違いのほとんどは「立場が読み取れるか」や「真ん中か」の境目でした。
-- 詳しい記録: [docs/manifesto.md](docs/manifesto.md)(公約)・[docs/kokkai.md](docs/kokkai.md)(会議録)・[docs/history.md](docs/history.md)(研究の経過)
+- 詳しい記録: [docs/kokkai.md](docs/kokkai.md)(会議録)・[docs/manifesto.md](docs/manifesto.md)(公約)・[docs/history.md](docs/history.md)(研究の経過)
 
 ## 方法で気をつけていること
 
@@ -76,7 +76,7 @@
 - **与党か野党かの影響**: 同じ党でも、与党のときと野党のときで話し方が変わります(Matsuo & Fukumoto 2025 など)。並べて出しますが、取り除くことはできません。
 - **古い時代の読み違え**: 2025〜26年で確かめても、2009年ごろの言葉や争点を同じように読めるとは限りません。
 - **立場が読み取れない発言が多い**: 安全保障の言葉を含む発言でも、約半分は立場が読み取れません。発言の少ない小さな党は、分析に入りにくくなります。
-- 公約・会議録ごとの細かい限界は、それぞれの記録([docs/manifesto.md](docs/manifesto.md)・[docs/kokkai.md](docs/kokkai.md))に書いています。
+- 会議録・公約ごとの細かい限界は、それぞれの記録([docs/kokkai.md](docs/kokkai.md)・[docs/manifesto.md](docs/manifesto.md))に書いています。
 
 ## 先行研究との関係
 
@@ -129,5 +129,5 @@ reports/             評価の結果
 ## AI の利用について
 
 - 文字の読み取り(OCR)・政策の区切り・立場の判定には、Claude(Anthropic)を使っています。
-- 立場の正解(公約の200行、会議録の1回目110件・2回目267件)は、私が付けました。Claude の答えは、付け終えたあとに見ています。正解の作り方の詳しい記録は [docs/manifesto.md](docs/manifesto.md) にあります。
+- 立場の正解(会議録の1回目110件・2回目267件、公約の200行)は、私が付けました。Claude の答えは、付け終えたあとに見ています。正解の作り方の詳しい記録は [docs/kokkai.md](docs/kokkai.md)(会議録)・[docs/manifesto.md](docs/manifesto.md)(公約)にあります。
 - コードの作成には Claude を補助として使い、内容を確認したうえで採用しています。
